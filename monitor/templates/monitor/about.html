@@ -1,0 +1,197 @@
+{% extends "monitor/base.html" %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+    <div class="page-header">
+        <h1><i class="bi bi-info-circle me-2 text-primary"></i>About AQMPS</h1>
+        <p>Air Quality Monitoring and Prediction System — MCA Semester IV Project</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+
+            <!-- Project Overview -->
+            <div class="card mb-4">
+                <div class="card-header"><i class="bi bi-journal-code me-2"></i>Project Overview</div>
+                <div class="card-body">
+                    <p style="color: #ffffff;">
+                        The <strong>Air Quality Monitoring and Prediction System (AQMPS)</strong> is an AI-powered,
+                        full-stack web application developed as an internship project at
+                        <strong>Niharika Softweb Solutions Pvt. Ltd., Gandhinagar, Gujarat</strong>
+                        (January 2026 – March 2026).
+                    </p>
+                    <p style="color: #ffffff;">
+                        The system monitors real-time Air Quality Index (AQI) data across major Indian cities
+                        and uses a trained Machine Learning model to predict future AQI values based on
+                        pollutant parameters including <strong>PM2.5, PM10, NO2, SO2, CO,</strong> and <strong>O3</strong>.
+                    </p>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 h-100" style="background: rgba(13,110,253,0.15); border-left: 3px solid #0d6efd;">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="bi bi-speedometer2 text-primary"></i>
+                                    <strong style="font-size: 13px; color: #ffffff;">Live AQI Dashboard</strong>
+                                </div>
+                                <p style="font-size: 12px; color: #ced4da;" class="mb-0">Real-time AQI readings for multiple cities with colour-coded health categories.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 h-100" style="background: rgba(25,135,84,0.15); border-left: 3px solid #198754;">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="bi bi-cpu-fill text-success"></i>
+                                    <strong style="font-size: 13px; color: #ffffff;">AI-Based AQI Prediction</strong>
+                                </div>
+                                <p style="font-size: 12px; color: #ced4da;" class="mb-0">Enter pollutant values and get an instant ML-predicted AQI score with health advisory.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 h-100" style="background: rgba(255,193,7,0.15); border-left: 3px solid #ffc107;">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="bi bi-graph-up text-warning"></i>
+                                    <strong style="font-size: 13px; color: #ffffff;">Trend & Forecast Charts</strong>
+                                </div>
+                                <p style="font-size: 12px; color: #ced4da;" class="mb-0">AQI trend lines, pollutant bar charts, 7-day forecasts, and hourly heatmaps via Matplotlib.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 h-100" style="background: rgba(13,202,240,0.15); border-left: 3px solid #0dcaf0;">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="bi bi-diagram-3-fill text-info"></i>
+                                    <strong style="font-size: 13px; color: #ffffff;">REST API Access</strong>
+                                </div>
+                                <p style="font-size: 12px; color: #ced4da;" class="mb-0">Developers can integrate live AQI data and predictions via RESTful API endpoints.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="mt-3 mb-0" style="font-size: 12px; color: #ced4da;">
+                        <i class="bi bi-mortarboard me-1"></i>
+                        Submitted in partial fulfillment for the degree of <strong>Master of Computer Application (MCA)</strong>,
+                        Semester IV, Gujarat Technological University, Ahmedabad.
+                    </p>
+                </div>
+            </div>
+
+            <!-- About Niharika Softweb Solutions -->
+            <div class="card mb-4">
+                <div class="card-header"><i class="bi bi-building me-2"></i>About Niharika Softweb Solutions Pvt. Ltd.</div>
+                <div class="card-body">
+                    <p style="color: #ffffff;">
+                        <strong>Niharika Softweb Solutions Pvt. Ltd.</strong> is a dynamic, result-oriented IT company
+                        headquartered in <strong>Gandhinagar, Gujarat</strong>. The organization specializes in delivering
+                        cutting-edge software development, web application programming, AI-based solutions, and digital
+                        transformation services to clients across industries.
+                    </p>
+                    <p style="font-size: 13px; color: #ced4da;" class="mb-3">
+                        The company actively engages with academic institutions through structured internship programs,
+                        providing students with real-world, industry-grade project experience under professional supervision.
+                    </p>
+
+                    <h6 class="fw-bold mb-2" style="color: #ffffff;"><i class="bi bi-grid me-2 text-primary"></i>Services Offered</h6>
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-6 col-md-4">
+                            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background: rgba(13,110,253,0.15); font-size: 12px; color: #ffffff;">
+                                <i class="bi bi-code-slash text-primary"></i> Custom Software Development
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background: rgba(25,135,84,0.15); font-size: 12px; color: #ffffff;">
+                                <i class="bi bi-browser-chrome text-success"></i> Web Application Development
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background: rgba(255,193,7,0.15); font-size: 12px; color: #ffffff;">
+                                <i class="bi bi-robot text-warning"></i> AI & Machine Learning Solutions
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background: rgba(13,202,240,0.15); font-size: 12px; color: #ffffff;">
+                                <i class="bi bi-cart3 text-info"></i> E-Commerce Development
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background: rgba(108,117,125,0.15); font-size: 12px; color: #ffffff;">
+                                <i class="bi bi-people-fill text-secondary"></i> HRMS & Payroll Systems
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background: rgba(220,53,69,0.15); font-size: 12px; color: #ffffff;">
+                                <i class="bi bi-search text-danger"></i> Search Engine Optimization
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background: rgba(111,66,193,0.15); font-size: 12px; color: #ffffff;">
+                                <i class="bi bi-palette" style="color: #a87ff5;"></i> Graphic Designing & UI/UX
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <div class="d-flex align-items-center gap-2 p-2 rounded" style="background: rgba(25,135,84,0.15); font-size: 12px; color: #ffffff;">
+                                <i class="bi bi-mortarboard text-success"></i> Training & Project Mentorship
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-2" style="color: #ffffff;"><i class="bi bi-pin-map me-2 text-danger"></i>Contact</h6>
+                    <div class="row g-1" style="font-size: 13px;">
+                        <div class="col-sm-6">
+                            <p style="color: #ced4da;" class="mb-1"><i class="bi bi-geo-alt-fill me-2 text-danger"></i>Gandhinagar, Gujarat, India</p>
+                            <p style="color: #ced4da;" class="mb-1"><i class="bi bi-telephone-fill me-2 text-success"></i>+91 96249 69119</p>
+                            <p style="color: #ced4da;" class="mb-0"><i class="bi bi-envelope-fill me-2 text-primary"></i>hr1@niharikasofttech.com</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <p style="color: #ced4da;" class="mb-1">
+                                <i class="bi bi-globe me-2 text-info"></i>
+                                <a href="https://www.niharikasofttech.com" target="_blank" rel="noopener">www.niharikasofttech.com</a>
+                            </p>
+                            <p style="color: #ced4da;" class="mb-1"><i class="bi bi-person-badge-fill me-2 text-warning"></i>Supervisor: Mr. Keval Satani</p>
+                            <p style="color: #ced4da;" class="mb-0"><i class="bi bi-calendar-range me-2 text-secondary"></i>Jan 2026 – Mar 2026 (13 Weeks)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+
+            <!-- Student Info -->
+            <div class="card mb-4">
+                <div class="card-header"><i class="bi bi-person-badge me-2"></i>Student Details</div>
+                <div class="card-body">
+                    <table class="table table-sm mb-0" style="font-size: 13px;">
+                        <tr><td class="text-secondary">Name</td><td><strong>Ayushi Prajapati</strong></td></tr>
+                        <tr><td class="text-secondary">Enrollment</td><td>245810694042</td></tr>
+                        <tr><td class="text-secondary">Course</td><td>MCA Semester IV</td></tr>
+                        <tr><td class="text-secondary">Institution</td><td>Lokmanya Institute, Ahmedabad</td></tr>
+                        <tr><td class="text-secondary">University</td><td>GTU, Ahmedabad</td></tr>
+                        <tr><td class="text-secondary">Guide</td><td>Ms. Ami Shah</td></tr>
+                        <tr><td class="text-secondary">Year</td><td>2025–26</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- AQI Reference -->
+            <div class="card">
+                <div class="card-header"><i class="bi bi-list-check me-2"></i>AQI Reference Scale (CPCB)</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0" style="font-size: 12px;">
+                        <thead><tr><th>AQI Range</th><th>Category</th></tr></thead>
+                        <tbody>
+                            <tr><td>0 – 50</td><td><span class="badge badge-good">Good</span></td></tr>
+                            <tr><td>51 – 100</td><td><span class="badge badge-satisfactory">Satisfactory</span></td></tr>
+                            <tr><td>101 – 200</td><td><span class="badge badge-moderate">Moderate</span></td></tr>
+                            <tr><td>201 – 300</td><td><span class="badge badge-poor">Poor</span></td></tr>
+                            <tr><td>301 – 400</td><td><span class="badge badge-very-poor">Very Poor</span></td></tr>
+                            <tr><td>401+</td><td><span class="badge badge-severe">Severe</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

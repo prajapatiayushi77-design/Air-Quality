@@ -1,0 +1,57 @@
+{% extends "monitor/base.html" %}
+
+{% block content %}
+<div class="container-xl py-4" style="max-width:700px;">
+
+    <div class="page-header">
+        <h1><i class="bi bi-upload me-2 text-primary"></i>Import CSV Data</h1>
+        <p>Upload CPCB-format CSV files to import AQI records into the database</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Upload CSV File</div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Select CSV File</label>
+                    <input type="file" name="csv_file" class="form-control" accept=".csv" required>
+                    <div class="form-text text-secondary">Only .csv files accepted. Max recommended size: 10MB.</div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-cloud-upload me-2"></i>Import Data
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-info-circle me-2"></i>CSV Format Requirements</div>
+        <div class="card-body">
+            <p class="text-secondary mb-3">Your CSV file must include the following columns:</p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-3">
+                    <thead><tr><th>Column</th><th>Required</th><th>Description</th><th>Example</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>city</code></td><td><span class="badge bg-danger">Required</span></td><td class="text-secondary">City name</td><td>Delhi</td></tr>
+                        <tr><td><code>aqi_value</code></td><td><span class="badge bg-danger">Required</span></td><td class="text-secondary">AQI value (0–500)</td><td>145.3</td></tr>
+                        <tr><td><code>state</code></td><td><span class="badge bg-secondary">Optional</span></td><td class="text-secondary">State name</td><td>Delhi</td></tr>
+                        <tr><td><code>pm25</code></td><td><span class="badge bg-secondary">Optional</span></td><td class="text-secondary">PM2.5 µg/m³</td><td>65.2</td></tr>
+                        <tr><td><code>pm10</code></td><td><span class="badge bg-secondary">Optional</span></td><td class="text-secondary">PM10 µg/m³</td><td>110.5</td></tr>
+                        <tr><td><code>no2</code></td><td><span class="badge bg-secondary">Optional</span></td><td class="text-secondary">NO2 µg/m³</td><td>35.1</td></tr>
+                        <tr><td><code>so2</code></td><td><span class="badge bg-secondary">Optional</span></td><td class="text-secondary">SO2 µg/m³</td><td>12.4</td></tr>
+                        <tr><td><code>co</code></td><td><span class="badge bg-secondary">Optional</span></td><td class="text-secondary">CO mg/m³</td><td>1.8</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-secondary mb-2" style="font-size:13px;"><strong>Sample CSV row:</strong></p>
+            <code class="d-block p-2 rounded" style="background:#0d1117; font-size:12px;">
+                city,state,aqi_value,pm25,pm10,no2,so2,co<br>
+                Delhi,Delhi,178.5,82.3,145.6,48.2,22.1,2.3<br>
+                Mumbai,Maharashtra,112.4,51.0,95.2,35.1,10.5,1.2
+            </code>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

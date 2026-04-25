@@ -1,0 +1,339 @@
+{% extends "monitor/base.html" %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+    <div class="page-header">
+        <h1><i class="bi bi-cpu me-2 text-primary"></i>AQI Prediction</h1>
+        <p>Enter pollutant concentrations — our Random Forest ML model will predict the Air Quality Index</p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Prediction Form -->
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-sliders me-2"></i>Enter Pollutant Values
+                </div>
+                <div class="card-body">
+                    <form method="post" id="predictForm">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">City (Optional)</label>
+                            <select name="city" class="form-select">
+                                <option value="">— Select City —</option>
+                                {% for c in stations %}
+                                <option value="{{ c }}" {% if form_data.city == c %}selected{% endif %}>{{ c }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <hr class="border-secondary my-3">
+                        <p class="text-secondary mb-3" style="font-size:12px;">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Enter values in µg/m³ (CO in mg/m³). Leave at 0 if unknown.
+                        </p>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                PM2.5 <span class="text-danger">*</span>
+                                <small class="text-secondary ms-1">(Fine particles, µg/m³)</small>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-circle-fill text-danger" style="font-size:8px;"></i></span>
+                                <input type="number" name="pm25" class="form-control" placeholder="e.g. 45.2"
+                                       value="{{ form_data.pm25|default:'' }}" min="0" max="500" step="0.1" required>
+                                <span class="input-group-text">µg/m³</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                PM10 <span class="text-danger">*</span>
+                                <small class="text-secondary ms-1">(Coarse particles, µg/m³)</small>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-circle-fill text-warning" style="font-size:8px;"></i></span>
+                                <input type="number" name="pm10" class="form-control" placeholder="e.g. 80.5"
+                                       value="{{ form_data.pm10|default:'' }}" min="0" max="600" step="0.1" required>
+                                <span class="input-group-text">µg/m³</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">NO₂ <small class="text-secondary ms-1">(Nitrogen Dioxide, µg/m³)</small></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-circle-fill text-info" style="font-size:8px;"></i></span>
+                                <input type="number" name="no2" class="form-control" placeholder="e.g. 25.0"
+                                       value="{{ form_data.no2|default:'' }}" min="0" max="200" step="0.1">
+                                <span class="input-group-text">µg/m³</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">SO₂ <small class="text-secondary ms-1">(Sulphur Dioxide, µg/m³)</small></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-circle-fill text-success" style="font-size:8px;"></i></span>
+                                <input type="number" name="so2" class="form-control" placeholder="e.g. 10.0"
+                                       value="{{ form_data.so2|default:'' }}" min="0" max="100" step="0.1">
+                                <span class="input-group-text">µg/m³</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">CO <small class="text-secondary ms-1">(Carbon Monoxide, mg/m³)</small></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-circle-fill text-secondary" style="font-size:8px;"></i></span>
+                                <input type="number" name="co" class="form-control" placeholder="e.g. 1.5"
+                                       value="{{ form_data.co|default:'' }}" min="0" max="20" step="0.01">
+                                <span class="input-group-text">mg/m³</span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="action" value="predict" class="btn btn-primary" id="submitBtn">
+                                <i class="bi bi-cpu me-2"></i>Predict AQI
+                            </button>
+                            <button type="submit" name="action" value="fetch_live" class="btn btn-outline-info">
+                                <i class="bi bi-cloud-arrow-down me-2"></i>Fetch Live City Data
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Sample Data Buttons -->
+                    <div class="mt-3">
+                        <p class="text-secondary mb-2" style="font-size:11px;">QUICK FILL SAMPLES:</p>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-sm btn-outline-success" onclick="fillSample('good')">Good Air</button>
+                            <button class="btn btn-sm btn-outline-warning" onclick="fillSample('moderate')">Moderate</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="fillSample('poor')">Poor Air</button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="clearForm()">Clear</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="col-lg-7">
+
+            {% if live_data %}
+            <div class="card mb-4">
+                <div class="card-header"><i class="bi bi-wifi me-2"></i>Live City Data</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <strong>City</strong>
+                            <p class="mb-1">{{ form_data.city|default:'N/A' }}</p>
+                            <strong>Source</strong>
+                            <p class="mb-1">{{ live_data.source|default:'Live API' }}</p>
+                            <strong>Timestamp</strong>
+                            <p class="mb-0">{{ live_data.timestamp|date:"d M Y H:i" }}</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <strong>PM2.5</strong>
+                            <p class="mb-1">{{ live_data.pm25|default:'N/A' }}</p>
+                            <strong>PM10</strong>
+                            <p class="mb-1">{{ live_data.pm10|default:'N/A' }}</p>
+                            <strong>NO₂ / SO₂ / CO</strong>
+                            <p class="mb-0">{{ live_data.no2|default:'N/A' }} / {{ live_data.so2|default:'N/A' }} / {{ live_data.co|default:'N/A' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if result %}
+            <!-- AQI Result -->
+            <div class="aqi-result-box mb-4" style="border-color:{{ result.color }}; background: rgba(0,0,0,0.3);">
+                <div class="row align-items-center">
+                    <div class="col-md-5 text-center">
+                        <div class="aqi-number" style="color:{{ result.color }};">{{ result.aqi }}</div>
+                        <div class="badge {{ result.badge }} px-4 py-2 mt-2" style="font-size:16px;">
+                            {{ result.category }}
+                        </div>
+                        <p class="text-secondary mt-2 mb-0" style="font-size:12px;">Predicted AQI Value</p>
+                    </div>
+                    <div class="col-md-7">
+                        <h5 class="text-white mb-3">Input Summary</h5>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="p-2 rounded" style="background:rgba(255,107,107,0.1); border:1px solid rgba(255,107,107,0.3);">
+                                    <div style="font-size:18px; font-weight:700; color:#ff6b6b;">{{ result.pm25 }}</div>
+                                    <div style="font-size:11px; color:#8b949e;">PM2.5 µg/m³</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 rounded" style="background:rgba(255,160,122,0.1); border:1px solid rgba(255,160,122,0.3);">
+                                    <div style="font-size:18px; font-weight:700; color:#ffa07a;">{{ result.pm10 }}</div>
+                                    <div style="font-size:11px; color:#8b949e;">PM10 µg/m³</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded" style="background:rgba(152,216,200,0.1); border:1px solid rgba(152,216,200,0.3);">
+                                    <div style="font-size:16px; font-weight:700; color:#98d8c8;">{{ result.no2 }}</div>
+                                    <div style="font-size:11px; color:#8b949e;">NO₂</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded" style="background:rgba(135,206,235,0.1); border:1px solid rgba(135,206,235,0.3);">
+                                    <div style="font-size:16px; font-weight:700; color:#87ceeb;">{{ result.so2 }}</div>
+                                    <div style="font-size:11px; color:#8b949e;">SO₂</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded" style="background:rgba(221,160,221,0.1); border:1px solid rgba(221,160,221,0.3);">
+                                    <div style="font-size:16px; font-weight:700; color:#dda0dd;">{{ result.co }}</div>
+                                    <div style="font-size:11px; color:#8b949e;">CO</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Health Advisory -->
+                        <div class="mt-3 p-2 rounded" style="background:rgba(255,255,255,0.04); border:1px solid #30363d; font-size:12px;">
+                            <i class="bi bi-heart-pulse me-2 text-danger"></i>
+                            {% if result.category == "Good" %}
+                            Air quality is satisfactory, and air pollution poses little or no risk.
+                            {% elif result.category == "Satisfactory" %}
+                            Air quality is acceptable. Sensitive individuals should reduce prolonged outdoor exertion.
+                            {% elif result.category == "Moderate" %}
+                            Members of sensitive groups may experience health effects. General public less likely to be affected.
+                            {% elif result.category == "Poor" %}
+                            Health effects may be experienced. Sensitive groups should avoid outdoor activity.
+                            {% elif result.category == "Very Poor" %}
+                            Health alert: Everyone may experience serious health effects. Avoid outdoor activities.
+                            {% elif result.category == "Severe" %}
+                            Health warnings of emergency conditions. Entire population is likely to be affected.
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ML Model Info -->
+            <div class="card mb-4">
+                <div class="card-body py-2">
+                    <div class="d-flex flex-wrap gap-4 align-items-center">
+                        <small class="text-secondary">Model: <span class="text-white">Random Forest Regressor v1.0</span></small>
+                        <small class="text-secondary">RMSE: <span class="text-success">12.4</span></small>
+                        <small class="text-secondary">MAE: <span class="text-success">9.1</span></small>
+                        <small class="text-secondary">R²: <span class="text-success">0.91</span></small>
+                        <small class="text-secondary">Training: <span class="text-white">CPCB / OpenAQ Dataset</span></small>
+                    </div>
+                </div>
+            </div>
+
+            {% if forecast_hours %}
+            <div class="card mb-4">
+                <div class="card-header"><i class="bi bi-clock-history me-2"></i>Next 2-Hour Forecast</div>
+                <div class="card-body">
+                    <div class="row row-cols-1 row-cols-md-2 g-3">
+                        {% for hour in forecast_hours %}
+                        <div class="col">
+                            <div class="p-3 rounded" style="background:rgba(255,255,255,0.04); border:1px solid #2f3136;">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <div>
+                                        <strong>+{{ hour.hour }} hour</strong>
+                                        <p class="mb-1 text-secondary" style="font-size:12px;">{{ hour.time }}</p>
+                                    </div>
+                                    <span class="badge" style="background:#1f2937;">{{ hour.category }}</span>
+                                </div>
+                                <p class="mb-1"><strong>AQI:</strong> {{ hour.aqi }}</p>
+                                <p class="mb-1" style="font-size:13px;">PM2.5: {{ hour.pm25 }} µg/m³</p>
+                                <p class="mb-1" style="font-size:13px;">PM10: {{ hour.pm10 }} µg/m³</p>
+                                <p class="mb-0" style="font-size:13px;">NO₂ / SO₂ / CO: {{ hour.no2 }} / {{ hour.so2 }} / {{ hour.co }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <!-- Placeholder -->
+            <div class="card mb-4 text-center" style="min-height:280px;">
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <i class="bi bi-cpu" style="font-size:56px; color:#30363d;"></i>
+                    <h5 class="mt-3 text-secondary">No Prediction Yet</h5>
+                    <p class="text-secondary" style="font-size:13px;">Fill in the pollutant values and click <strong>Predict AQI</strong></p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Prediction History -->
+            {% if history %}
+            <div class="card">
+                <div class="card-header"><i class="bi bi-clock-history me-2"></i>Recent Predictions</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" style="font-size:13px;">
+                            <thead>
+                                <tr>
+                                    <th>AQI</th>
+                                    <th>Category</th>
+                                    <th>PM2.5</th>
+                                    <th>PM10</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in history %}
+                                <tr>
+                                    <td><strong>{{ p.predicted_aqi|floatformat:1 }}</strong></td>
+                                    <td>
+                                        <span class="badge" style="font-size:11px;
+                                            {% if p.predicted_category == 'Good' %}background:#00b050
+                                            {% elif p.predicted_category == 'Satisfactory' %}background:#92d050;color:#000
+                                            {% elif p.predicted_category == 'Moderate' %}background:#e6c200;color:#000
+                                            {% elif p.predicted_category == 'Poor' %}background:#ff9900
+                                            {% elif p.predicted_category == 'Very Poor' %}background:#ff0000
+                                            {% else %}background:#990000{% endif %}">
+                                            {{ p.predicted_category }}
+                                        </span>
+                                    </td>
+                                    <td>{{ p.input_pm25|floatformat:1 }}</td>
+                                    <td>{{ p.input_pm10|floatformat:1 }}</td>
+                                    <td class="text-secondary">{{ p.predicted_at|date:"d M H:i" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function fillSample(type) {
+    const samples = {
+        good:     { pm25: 15, pm10: 30, no2: 10, so2: 5,  co: 0.5 },
+        moderate: { pm25: 65, pm10: 110, no2: 45, so2: 20, co: 2.0 },
+        poor:     { pm25: 180, pm10: 280, no2: 80, so2: 50, co: 5.0 },
+    };
+    const s = samples[type];
+    document.querySelector('[name=pm25]').value = s.pm25;
+    document.querySelector('[name=pm10]').value = s.pm10;
+    document.querySelector('[name=no2]').value  = s.no2;
+    document.querySelector('[name=so2]').value  = s.so2;
+    document.querySelector('[name=co]').value   = s.co;
+}
+function clearForm() {
+    ['pm25','pm10','no2','so2','co'].forEach(n => document.querySelector(`[name=${n}]`).value = '');
+}
+document.getElementById('predictForm').addEventListener('submit', function(event) {
+    const btn = document.getElementById('submitBtn');
+    if (document.activeElement && document.activeElement.value === 'predict') {
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Predicting...';
+        btn.disabled = true;
+    }
+});
+</script>
+{% endblock %}

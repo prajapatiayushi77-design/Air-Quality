@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ page_title|default:"AQMPS" }} — Air Quality Monitoring & Prediction System{% endblock %}</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    {% block extra_css %}
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #1a1a1a;
+            --bg-nav: #0f0f0f;
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --border-color: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent-blue: #00d4ff;
+            --accent-green: #00ff88;
+            --accent-red: #ff4757;
+            --accent-yellow: #ffa500;
+            --accent-purple: #9c88ff;
+            --good: #00ff88;
+            --satisfactory: #92d050;
+            --moderate: #ffa500;
+            --poor: #ff6b6b;
+            --very-poor: #ff4757;
+            --severe: #cc0000;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #00ff88 0%, #00d4ff 100%);
+            --gradient-warning: linear-gradient(135deg, #ffa500 0%, #ff6b6b 100%);
+            --gradient-danger: linear-gradient(135deg, #ff4757 0%, #cc0000 100%);
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-strong: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(156, 136, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(0, 255, 136, 0.1) 0%, transparent 50%);
+            animation: backgroundFloat 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes backgroundFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-10px) rotate(1deg); }
+            66% { transform: translateY(10px) rotate(-1deg); }
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            background: rgba(15, 15, 15, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-soft);
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 20px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
+            filter: brightness(1.2);
+        }
+
+        .nav-link {
+            color: var(--text-secondary) !important;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 16px !important;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-primary);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            left: 0;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white !important;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .nav-link i {
+            margin-right: 6px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.1);
+        }
+
+        /* ── Cards ── */
+        .card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-strong);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--text-primary);
+            padding: 20px 24px;
+        }
+
+        /* ── AQI Badges ── */
+        .badge {
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 6px 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .badge:hover::before {
+            left: 100%;
+        }
+
+        .badge-good {
+            background: var(--gradient-success) !important;
+            color: #000 !important;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .badge-satisfactory {
+            background: linear-gradient(135deg, #92d050 0%, #00ff88 100%) !important;
+            color: #000 !important;
+        }
+
+        .badge-moderate {
+            background: var(--gradient-warning) !important;
+            color: #000 !important;
+            box-shadow: 0 0 15px rgba(255, 165, 0, 0.3);
+        }
+
+        .badge-poor {
+            background: linear-gradient(135deg, #ff9900 0%, #ff6b6b 100%) !important;
+            color: #fff !important;
+        }
+
+        .badge-very-poor {
+            background: var(--gradient-danger) !important;
+            color: #fff !important;
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.3);
+        }
+
+        .badge-severe {
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%) !important;
+            color: #fff !important;
+            box-shadow: 0 0 15px rgba(204, 0, 0, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(204, 0, 0, 0.3); }
+            50% { box-shadow: 0 0 25px rgba(204, 0, 0, 0.6); }
+        }
+
+        /* ── Stat Cards ── */
+        .stat-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .stat-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-glow);
+            border-color: var(--accent-blue);
+        }
+
+        .stat-card .stat-number {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            animation: countUp 1s ease-out;
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-card .stat-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stat-card .stat-icon {
+            font-size: 32px;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            opacity: 1;
+            transform: scale(1.2) rotate(5deg);
+            color: var(--accent-blue);
+        }
+
+        /* ── AQI City Cards ── */
+        .aqi-city-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            text-decoration: none;
+            display: block;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .aqi-city-card:nth-child(1) { animation-delay: 0.1s; }
+        .aqi-city-card:nth-child(2) { animation-delay: 0.2s; }
+        .aqi-city-card:nth-child(3) { animation-delay: 0.3s; }
+        .aqi-city-card:nth-child(4) { animation-delay: 0.4s; }
+        .aqi-city-card:nth-child(5) { animation-delay: 0.5s; }
+        .aqi-city-card:nth-child(6) { animation-delay: 0.6s; }
+        .aqi-city-card:nth-child(7) { animation-delay: 0.7s; }
+        .aqi-city-card:nth-child(8) { animation-delay: 0.8s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .aqi-city-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(156, 136, 255, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .aqi-city-card:hover::before {
+            opacity: 1;
+        }
+
+        .aqi-city-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: var(--shadow-glow);
+            border-color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        .aqi-city-card .city-name {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .aqi-city-card .aqi-big {
+            font-size: 48px;
+            font-weight: 900;
+            line-height: 1;
+            margin: 8px 0;
+            transition: all 0.3s ease;
+        }
+
+        .aqi-city-card:hover .aqi-big {
+            transform: scale(1.1);
+        }
+
+        .aqi-city-card .station-name {
+            font-size: 12px;
+            color: var(--text-secondary);
+            opacity: 0.8;
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 12px 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-outline-secondary {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-secondary);
+            background: transparent;
+        }
+
+        .btn-outline-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        /* ── Alerts ── */
+        .alert {
+            border-radius: 12px;
+            border: none;
+            position: relative;
+            overflow: hidden;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 212, 255, 0.1) 100%);
+            border-left: 4px solid var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.1) 0%, rgba(204, 0, 0, 0.1) 100%);
+            border-left: 4px solid var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, rgba(255, 165, 0, 0.1) 0%, rgba(255, 107, 107, 0.1) 100%);
+            border-left: 4px solid var(--accent-yellow);
+            color: var(--accent-yellow);
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(156, 136, 255, 0.1) 100%);
+            border-left: 4px solid var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        /* ── Page Header ── */
+        .page-header {
+            padding: 32px 0 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 32px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 0;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes textGlow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.2); }
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            margin: 8px 0 0;
+            font-size: 16px;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 0.5s forwards;
+        }
+
+        /* ── Form Elements ── */
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border-radius: 12px;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .form-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* ── Tables ── */
+        .table {
+            color: var(--text-primary);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-dark {
+            --bs-table-bg: rgba(255, 255, 255, 0.02);
+        }
+
+        .table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .table td {
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            vertical-align: middle;
+            padding: 16px;
+            transition: background-color 0.3s ease;
+        }
+
+        .table-hover tbody tr:hover {
+            background: rgba(0, 212, 255, 0.1) !important;
+            transform: scale(1.01);
+        }
+
+        /* ── Footer ── */
+        footer {
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            font-size: 14px;
+            padding: 24px 0;
+            margin-top: 80px;
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-blue);
+        }
+
+        /* ── Loading Animation ── */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-blue);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .stat-card .stat-number { font-size: 28px; }
+            .aqi-city-card .aqi-big { font-size: 36px; }
+            .page-header h1 { font-size: 24px; }
+            .navbar-brand { font-size: 18px; }
+        }
+
+        /* ── Utility Classes ── */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .glow {
+            box-shadow: var(--shadow-glow);
+        }
+
+        .glass {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+    {% endblock %}
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-xl">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-wind me-2"></i>AQM<span>PS</span>
+        </a>
+        <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-3 me-auto gap-1">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="/">
+                        <i class="bi bi-grid-1x2"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'predict' %}active{% endif %}" href="/predict/">
+                        <i class="bi bi-cpu"></i> Predict AQI
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}" href="/analytics/">
+                        <i class="bi bi-bar-chart-line"></i> Analytics
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}" href="/history/">
+                        <i class="bi bi-clock-history"></i> History
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="/about/">
+                        <i class="bi bi-info-circle"></i> About
+                    </a>
+                </li>
+            </ul>
+
+            <ul class="navbar-nav gap-1 align-items-center">
+                <!-- AQI Scale -->
+                <li class="nav-item me-3 d-none d-xl-flex align-items-center gap-2">
+                    <small class="text-secondary">AQI Scale:</small>
+                    <div class="aqi-scale" style="width:120px;">
+                        <div style="background:#00b050" title="Good"></div>
+                        <div style="background:#92d050" title="Satisfactory"></div>
+                        <div style="background:#e6c200" title="Moderate"></div>
+                        <div style="background:#ff9900" title="Poor"></div>
+                        <div style="background:#ff0000" title="Very Poor"></div>
+                        <div style="background:#990000" title="Severe"></div>
+                    </div>
+                </li>
+
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <span class="nav-link text-secondary">
+                        <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+                    </span>
+                </li>
+                {% if user.is_staff %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/upload-csv/"><i class="bi bi-upload"></i> Import</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/"><i class="bi bi-shield-lock"></i> Admin</a>
+                </li>
+                {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/logout/"><i class="bi bi-box-arrow-right"></i> Logout</a>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/login/"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-sm btn-primary ms-1" href="/register/">Register</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Messages -->
+{% if messages %}
+<div class="container-xl mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show py-2" role="alert">
+        <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+        {{ message }}
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Main Content -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer>
+    <div class="container-xl">
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <strong class="text-primary">AQMPS</strong> — Air Quality Monitoring &amp; Prediction System
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

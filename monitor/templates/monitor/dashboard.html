@@ -1,0 +1,566 @@
+{% extends "monitor/base.html" %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div class="fade-in">
+                <h1><i class="bi bi-wind me-3"></i>AQI Dashboard</h1>
+                <p>Real-time Air Quality Index monitoring across major Indian cities with live data updates</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="/predict/" class="btn btn-primary btn-lg">
+                    <i class="bi bi-cpu me-2"></i>Predict AQI
+                </a>
+                <a href="/analytics/" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-bar-chart-line me-2"></i>Analytics
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-number">{{ total_stations }}</div>
+                        <div class="stat-label">Monitoring Stations</div>
+                    </div>
+                    <div class="stat-icon text-primary">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-secondary">
+                        <i class="bi bi-check-circle-fill text-success me-1"></i>
+                        All stations active
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-number">{{ total_records }}</div>
+                        <div class="stat-label">Total AQI Records</div>
+                    </div>
+                    <div class="stat-icon text-success">
+                        <i class="bi bi-database-fill"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-secondary">
+                        <i class="bi bi-clock-history me-1"></i>
+                        Updated hourly
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-number">{{ avg_aqi }}</div>
+                        <div class="stat-label">Average AQI</div>
+                    </div>
+                    <div class="stat-icon text-warning">
+                        <i class="bi bi-activity"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-secondary">
+                        <i class="bi bi-graph-up me-1"></i>
+                        National average
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-number text-danger">{{ severe_count }}</div>
+                        <div class="stat-label">Poor/Severe (24h)</div>
+                    </div>
+                    <div class="stat-icon text-danger">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-secondary">
+                        <i class="bi bi-alert-triangle me-1"></i>
+                        Requires attention
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AQI Scale Legend -->
+    <div class="card mb-5 glass">
+        <div class="card-body py-3">
+            <div class="d-flex flex-wrap justify-content-center gap-3 align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-info-circle text-primary"></i>
+                    <small class="text-secondary fw-semibold">AQI CATEGORIES:</small>
+                </div>
+                <span class="badge badge-good px-3 py-2">
+                    <i class="bi bi-check-circle me-1"></i>0–50 Good
+                </span>
+                <span class="badge badge-satisfactory px-3 py-2">
+                    <i class="bi bi-hand-thumbs-up me-1"></i>51–100 Satisfactory
+                </span>
+                <span class="badge badge-moderate px-3 py-2">
+                    <i class="bi bi-exclamation-circle me-1"></i>101–200 Moderate
+                </span>
+                <span class="badge badge-poor px-3 py-2">
+                    <i class="bi bi-exclamation-triangle me-1"></i>201–300 Poor
+                </span>
+                <span class="badge badge-very-poor px-3 py-2">
+                    <i class="bi bi-x-circle me-1"></i>301–400 Very Poor
+                </span>
+                <span class="badge badge-severe px-3 py-2">
+                    <i class="bi bi-dash-circle me-1"></i>400+ Severe
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Alert Section -->
+    {% if health_alert %}
+    <div class="alert alert-{{ health_alert.color }} alert-dismissible fade show mb-5 glass" role="alert" style="border-left: 5px solid; padding: 2rem;">
+        <div class="d-flex gap-4">
+            <div style="font-size: 2.5rem; min-width: 3rem; animation: bounce 2s infinite;">
+                <i class="bi {{ health_alert.icon }}"></i>
+            </div>
+            <div style="flex: 1;">
+                <h4 class="alert-heading mb-3 fw-bold">
+                    <i class="bi {{ health_alert.icon }} me-2"></i>{{ health_alert.title }}
+                </h4>
+                <p class="mb-4 fs-6">{{ health_alert.description }}</p>
+
+                <!-- Health Instructions -->
+                <div class="glass p-4 rounded-3 mb-3" style="background: rgba(0,0,0,0.2);">
+                    <h6 class="fw-bold mb-3 d-flex align-items-center">
+                        <i class="bi bi-clipboard-check me-2 text-primary"></i>
+                        Health & Safety Instructions
+                    </h6>
+                    <div class="row g-3">
+                        {% for instruction in health_alert.instructions %}
+                        <div class="col-md-6">
+                            <div class="d-flex gap-2 align-items-start">
+                                <i class="bi bi-check-circle text-success mt-1 flex-shrink-0"></i>
+                                <small class="text-light">{{ instruction }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Additional Info -->
+                {% if health_alert.alert %}
+                <div class="glass p-3 rounded-3 border-start border-warning border-3" style="background: rgba(255,165,0,0.1);">
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-exclamation-circle text-warning fs-5"></i>
+                        <div>
+                            <small class="fw-semibold text-warning">Important Notice:</small>
+                            <small class="d-block text-light mt-1">
+                                This alert applies to sensitive groups including children, elderly, pregnant women, and people with respiratory or heart conditions.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white ms-3" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <!-- City Cards Grid -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0 fw-bold">
+                <i class="bi bi-geo-alt-fill me-2 text-primary"></i>
+                City-wise AQI Status
+            </h3>
+            <small class="text-secondary">
+                <i class="bi bi-clock me-1"></i>
+                Last updated: <span id="last-update">{{ now|date:"M d, H:i" }}</span>
+            </small>
+        </div>
+
+        {% if station_data %}
+        <div class="row g-4">
+            {% for item in station_data %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="/city/{{ item.station.city }}/" class="aqi-city-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="city-name">{{ item.station.city }}</div>
+                        <span class="badge {{ item.badge }} px-2 py-1" style="font-size:11px;">
+                            {{ item.record.category }}
+                        </span>
+                    </div>
+                    <div class="aqi-big mb-2" style="color:{{ item.color }};">
+                        {{ item.record.aqi_value|floatformat:0 }}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="station-name">
+                            <i class="bi bi-geo-alt me-1"></i>{{ item.station.name }}
+                        </div>
+                        <div class="text-end">
+                            <small class="text-secondary d-block">
+                                <i class="bi bi-clock me-1"></i>
+                                {{ item.record.timestamp|timesince }}
+                            </small>
+                        </div>
+                    </div>
+                    <div class="mt-3 d-flex gap-2 flex-wrap">
+                        {% if item.record.pm25 %}
+                        <small class="badge bg-secondary-subtle text-secondary px-2 py-1">
+                            <span class="text-warning fw-semibold">PM2.5</span> {{ item.record.pm25|floatformat:1 }} µg/m³
+                        </small>
+                        {% endif %}
+                        {% if item.record.pm10 %}
+                        <small class="badge bg-secondary-subtle text-secondary px-2 py-1">
+                            <span class="text-info fw-semibold">PM10</span> {{ item.record.pm10|floatformat:1 }} µg/m³
+                        </small>
+                        {% endif %}
+                    </div>
+                    <div class="mt-3" style="height:4px; border-radius:2px; background:{{ item.color }}; opacity:0.7; box-shadow: 0 0 10px {{ item.color }}40;"></div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card glass text-center py-5">
+            <div class="card-body">
+                <i class="bi bi-cloud-haze display-1 text-secondary mb-3"></i>
+                <h4 class="text-secondary">No AQI Data Available</h4>
+                <p class="text-muted mb-4">We're currently collecting air quality data. Please check back soon.</p>
+                {% if user.is_staff %}
+                <div class="d-flex gap-2 justify-content-center">
+                    <a href="/upload-csv/" class="btn btn-primary">
+                        <i class="bi bi-upload me-2"></i>Import CSV Data
+                    </a>
+                    <button class="btn btn-outline-secondary" onclick="location.reload()">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Refresh Page
+                    </button>
+                </div>
+                <small class="text-muted mt-3 d-block">
+                    Or run <code class="bg-dark px-2 py-1 rounded">python manage.py seed_data</code> to load sample data
+                </small>
+                {% else %}
+                <button class="btn btn-outline-secondary" onclick="location.reload()">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Refresh Page
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Predictions -->
+    {% if recent_predictions %}
+    <div class="card glass">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-robot me-2 text-primary"></i>
+                    Recent ML Predictions
+                </h5>
+                <small class="text-secondary">Latest AQI predictions from our machine learning model</small>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/predict/" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i>New Prediction
+                </a>
+                <a href="/history/" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-clock-history me-1"></i>View All
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="bi bi-hash me-1"></i>Predicted AQI</th>
+                            <th><i class="bi bi-tag me-1"></i>Category</th>
+                            <th><i class="bi bi-droplet me-1"></i>PM2.5</th>
+                            <th><i class="bi bi-droplet-half me-1"></i>PM10</th>
+                            <th><i class="bi bi-cloud me-1"></i>NO2</th>
+                            <th><i class="bi bi-calendar me-1"></i>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in recent_predictions %}
+                        <tr>
+                            <td>
+                                <strong class="fs-5" style="color: {{ p.predicted_category|lower|cut:' '|add:'_color' }}">
+                                    {{ p.predicted_aqi|floatformat:1 }}
+                                </strong>
+                            </td>
+                            <td>
+                                <span class="badge badge-{{ p.predicted_category|lower|cut:' ' }} px-2 py-1">
+                                    {{ p.predicted_category }}
+                                </span>
+                            </td>
+                            <td class="text-warning fw-semibold">{{ p.input_pm25|floatformat:1 }}</td>
+                            <td class="text-info fw-semibold">{{ p.input_pm10|floatformat:1 }}</td>
+                            <td class="text-danger fw-semibold">{{ p.input_no2|floatformat:1 }}</td>
+                            <td class="text-secondary">
+                                <i class="bi bi-clock me-1"></i>
+                                {{ p.predicted_at|date:"M d, H:i" }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Auto-refresh script -->
+<script>
+    // Auto-refresh every 5 minutes
+    setTimeout(function() {
+        location.reload();
+    }, 300000);
+
+    // Update last update time
+    function updateLastUpdate() {
+        const now = new Date();
+        const timeString = now.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        document.getElementById('last-update').textContent = timeString;
+    }
+
+    // Update time every minute
+    updateLastUpdate();
+    setInterval(updateLastUpdate, 60000);
+
+    // Add loading animation to stat cards
+    document.addEventListener('DOMContentLoaded', function() {
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.classList.add('fade-in');
+        });
+    });
+</script>
+<div class="container-xl py-4">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h1><i class="bi bi-wind me-2 text-primary"></i>AQI Dashboard</h1>
+                <p>Real-time Air Quality Index monitoring across major Indian cities</p>
+            </div>
+            <a href="/predict/" class="btn btn-primary">
+                <i class="bi bi-cpu me-2"></i>Predict AQI
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-number">{{ total_stations }}</div>
+                        <div class="stat-label">Monitoring Stations</div>
+                    </div>
+                    <div class="stat-icon text-primary"><i class="bi bi-geo-alt"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-number">{{ total_records }}</div>
+                        <div class="stat-label">Total AQI Records</div>
+                    </div>
+                    <div class="stat-icon text-success"><i class="bi bi-database"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-number">{{ avg_aqi }}</div>
+                        <div class="stat-label">Average AQI</div>
+                    </div>
+                    <div class="stat-icon text-warning"><i class="bi bi-activity"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="stat-number text-danger">{{ severe_count }}</div>
+                        <div class="stat-label">Poor/Severe (24h)</div>
+                    </div>
+                    <div class="stat-icon text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AQI Scale Legend -->
+    <div class="card mb-4">
+        <div class="card-body py-2">
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+                <small class="text-secondary fw-semibold">AQI CATEGORIES:</small>
+                <span class="badge badge-good px-3 py-2">0–50 Good</span>
+                <span class="badge badge-satisfactory px-3 py-2">51–100 Satisfactory</span>
+                <span class="badge badge-moderate px-3 py-2">101–200 Moderate</span>
+                <span class="badge badge-poor px-3 py-2">201–300 Poor</span>
+                <span class="badge badge-very-poor px-3 py-2">301–400 Very Poor</span>
+                <span class="badge badge-severe px-3 py-2">400+ Severe</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Alert Section -->
+    {% if health_alert %}
+    <div class="alert alert-{{ health_alert.color }} alert-dismissible fade show mb-4" role="alert" style="border-left: 5px solid; padding: 1.25rem;">
+        <div class="d-flex gap-3">
+            <div style="font-size: 1.5rem; min-width: 2rem;">
+                <i class="bi {{ health_alert.icon }}"></i>
+            </div>
+            <div style="flex: 1;">
+                <h5 class="alert-heading mb-2">
+                    <i class="bi {{ health_alert.icon }} me-2"></i>{{ health_alert.title }}
+                </h5>
+                <p class="mb-3">{{ health_alert.description }}</p>
+                
+                <!-- Health Instructions -->
+                <div style="background: rgba(0,0,0,0.08); border-radius: 6px; padding: 1rem; margin-top: 1rem;">
+                    <h6 class="fw-semibold mb-2">
+                        <i class="bi bi-clipboard-check me-2"></i>Health Instructions:
+                    </h6>
+                    <ul class="mb-0" style="padding-left: 1.5rem;">
+                        {% for instruction in health_alert.instructions %}
+                        <li class="mb-2">{{ instruction }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                <!-- Additional Info -->
+                {% if health_alert.alert %}
+                <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(0,0,0,0.05); border-radius: 4px; border-left: 3px solid currentColor;">
+                    <small class="d-block">
+                        <strong><i class="bi bi-exclamation-circle me-1"></i>Important:</strong> This alert applies to sensitive groups with pre-existing respiratory or heart conditions, elderly, and children.
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <!-- City Cards Grid -->
+    {% if station_data %}
+    <div class="row g-3 mb-4">
+        {% for item in station_data %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <a href="/city/{{ item.station.city }}/" class="aqi-city-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="city-name">{{ item.station.city }}</div>
+                    <span class="badge {{ item.badge }} ms-1" style="font-size:10px;">{{ item.record.category }}</span>
+                </div>
+                <div class="aqi-big" style="color:{{ item.color }};">{{ item.record.aqi_value|floatformat:0 }}</div>
+                <div class="station-name">
+                    <i class="bi bi-geo-alt me-1"></i>{{ item.station.name }}
+                </div>
+                <div class="mt-2 d-flex gap-2 flex-wrap">
+                    {% if item.record.pm25 %}
+                    <small class="text-secondary"><span class="text-warning">PM2.5</span> {{ item.record.pm25|floatformat:1 }}</small>
+                    {% endif %}
+                    {% if item.record.pm10 %}
+                    <small class="text-secondary"><span class="text-info">PM10</span> {{ item.record.pm10|floatformat:1 }}</small>
+                    {% endif %}
+                </div>
+                <div class="mt-2" style="height:4px; border-radius:2px; background:{{ item.color }}; opacity:0.6;"></div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        No AQI data available yet.
+        {% if user.is_staff %}
+        <a href="/upload-csv/" class="alert-link">Import CSV data</a> or run <code>python manage.py seed_data</code> to load sample data.
+        {% else %}
+        Please ask your administrator to load data.
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Recent Predictions -->
+    {% if recent_predictions %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-cpu me-2"></i>Recent ML Predictions</span>
+            <a href="/predict/" class="btn btn-sm btn-outline-secondary">New Prediction</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Predicted AQI</th>
+                            <th>Category</th>
+                            <th>PM2.5</th>
+                            <th>PM10</th>
+                            <th>NO2</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in recent_predictions %}
+                        <tr>
+                            <td><strong>{{ p.predicted_aqi|floatformat:1 }}</strong></td>
+                            <td><span class="badge badge-{{ p.predicted_category|lower|cut:" " }}">{{ p.predicted_category }}</span></td>
+                            <td>{{ p.input_pm25|floatformat:1 }}</td>
+                            <td>{{ p.input_pm10|floatformat:1 }}</td>
+                            <td>{{ p.input_no2|floatformat:1 }}</td>
+                            <td class="text-secondary">{{ p.predicted_at|date:"d M Y H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh dashboard every 60 seconds
+setTimeout(() => location.reload(), 60000);
+</script>
+{% endblock %}

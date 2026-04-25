@@ -1,0 +1,152 @@
+{% extends "monitor/base.html" %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+            <li class="breadcrumb-item active">{{ city }}</li>
+        </ol>
+    </nav>
+
+    <!-- City Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <h1>
+                    <i class="bi bi-geo-alt me-2 text-primary"></i>{{ city }}
+                    {% if latest %}
+                    <span class="badge {{ badge }} ms-2" style="font-size:16px;">{{ latest.category }}</span>
+                    {% endif %}
+                </h1>
+                <p>{{ station.name }} &nbsp;·&nbsp; {{ station.state }}</p>
+            </div>
+            {% if latest %}
+            <div class="text-end">
+                <div style="font-size:56px; font-weight:900; line-height:1; color:{{ color }};">
+                    {{ latest.aqi_value|floatformat:0 }}
+                </div>
+                <div class="text-secondary" style="font-size:12px;">Current AQI · {{ latest.timestamp|date:"d M Y H:i" }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if latest %}
+    <!-- Pollutant Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-2">
+            <div class="stat-card text-center">
+                <div style="font-size:22px; font-weight:700; color:#ff6b6b;">{{ latest.pm25|floatformat:1|default:"—" }}</div>
+                <div class="stat-label">PM2.5 µg/m³</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="stat-card text-center">
+                <div style="font-size:22px; font-weight:700; color:#ffa07a;">{{ latest.pm10|floatformat:1|default:"—" }}</div>
+                <div class="stat-label">PM10 µg/m³</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="stat-card text-center">
+                <div style="font-size:22px; font-weight:700; color:#98d8c8;">{{ latest.no2|floatformat:1|default:"—" }}</div>
+                <div class="stat-label">NO₂ µg/m³</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="stat-card text-center">
+                <div style="font-size:22px; font-weight:700; color:#87ceeb;">{{ latest.so2|floatformat:1|default:"—" }}</div>
+                <div class="stat-label">SO₂ µg/m³</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="stat-card text-center">
+                <div style="font-size:22px; font-weight:700; color:#dda0dd;">{{ latest.co|floatformat:2|default:"—" }}</div>
+                <div class="stat-label">CO mg/m³</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="stat-card text-center" style="border-color:{{ color }};">
+                <div style="font-size:22px; font-weight:700; color:{{ color }};">{{ latest.aqi_value|floatformat:0 }}</div>
+                <div class="stat-label">AQI Value</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+        {% if trend_chart %}
+        <div class="col-lg-7">
+            <div class="chart-container">
+                <h6 class="text-secondary mb-3"><i class="bi bi-graph-up me-2"></i>AQI Trend (Last 7 Days)</h6>
+                <img src="data:image/png;base64,{{ trend_chart }}" alt="AQI Trend Chart">
+            </div>
+        </div>
+        {% endif %}
+        {% if pollutant_chart %}
+        <div class="col-lg-5">
+            <div class="chart-container">
+                <h6 class="text-secondary mb-3"><i class="bi bi-bar-chart me-2"></i>Pollutant Levels (Latest)</h6>
+                <img src="data:image/png;base64,{{ pollutant_chart }}" alt="Pollutant Chart">
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Historical Records Table -->
+    {% if records %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-table me-2"></i>Recent Records — {{ city }}</span>
+            <a href="/history/?city={{ city }}" class="btn btn-sm btn-outline-secondary">View All</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>AQI</th>
+                            <th>Category</th>
+                            <th>PM2.5</th>
+                            <th>PM10</th>
+                            <th>NO₂</th>
+                            <th>SO₂</th>
+                            <th>CO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td class="text-secondary">{{ record.timestamp|date:"d M Y H:i" }}</td>
+                            <td><strong>{{ record.aqi_value|floatformat:1 }}</strong></td>
+                            <td>
+                                <span class="badge" style="font-size:11px;
+                                    {% if record.category == 'Good' %}background:#00b050
+                                    {% elif record.category == 'Satisfactory' %}background:#92d050;color:#000
+                                    {% elif record.category == 'Moderate' %}background:#e6c200;color:#000
+                                    {% elif record.category == 'Poor' %}background:#ff9900
+                                    {% elif record.category == 'Very Poor' %}background:#ff0000
+                                    {% else %}background:#990000{% endif %}">
+                                    {{ record.category }}
+                                </span>
+                            </td>
+                            <td>{{ record.pm25|floatformat:1|default:"—" }}</td>
+                            <td>{{ record.pm10|floatformat:1|default:"—" }}</td>
+                            <td>{{ record.no2|floatformat:1|default:"—" }}</td>
+                            <td>{{ record.so2|floatformat:1|default:"—" }}</td>
+                            <td>{{ record.co|floatformat:2|default:"—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

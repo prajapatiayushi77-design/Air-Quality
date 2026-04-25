@@ -1,0 +1,110 @@
+{% extends "monitor/base.html" %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+    <div class="page-header">
+        <h1><i class="bi bi-clock-history me-2 text-primary"></i>Historical AQI Data</h1>
+        <p>Browse and filter historical AQI records across all monitoring stations</p>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Filter by City</label>
+                    <select name="city" class="form-select">
+                        <option value="">All Cities</option>
+                        {% for c in cities %}
+                        <option value="{{ c }}" {% if city == c %}selected{% endif %}>{{ c }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Date From</label>
+                    <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Date To</label>
+                    <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel me-1"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    {% if records %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-table me-2"></i>AQI Records
+                {% if city %}<span class="badge bg-secondary ms-2">{{ city }}</span>{% endif %}
+            </span>
+            <small class="text-secondary">Showing {{ records|length }} records (max 200)</small>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>City</th>
+                            <th>Station</th>
+                            <th>AQI</th>
+                            <th>Category</th>
+                            <th>PM2.5</th>
+                            <th>PM10</th>
+                            <th>NO₂</th>
+                            <th>SO₂</th>
+                            <th>CO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td class="text-secondary" style="font-size:12px; white-space:nowrap;">
+                                {{ record.timestamp|date:"d M Y H:i" }}
+                            </td>
+                            <td>
+                                <a href="/city/{{ record.station.city }}/" class="text-primary text-decoration-none">
+                                    {{ record.station.city }}
+                                </a>
+                            </td>
+                            <td class="text-secondary" style="font-size:12px;">{{ record.station.name }}</td>
+                            <td><strong>{{ record.aqi_value|floatformat:1 }}</strong></td>
+                            <td>
+                                <span class="badge" style="font-size:10px;
+                                    {% if record.category == 'Good' %}background:#00b050
+                                    {% elif record.category == 'Satisfactory' %}background:#92d050;color:#000
+                                    {% elif record.category == 'Moderate' %}background:#e6c200;color:#000
+                                    {% elif record.category == 'Poor' %}background:#ff9900
+                                    {% elif record.category == 'Very Poor' %}background:#ff0000
+                                    {% else %}background:#990000{% endif %}">
+                                    {{ record.category }}
+                                </span>
+                            </td>
+                            <td>{{ record.pm25|floatformat:1|default:"—" }}</td>
+                            <td>{{ record.pm10|floatformat:1|default:"—" }}</td>
+                            <td>{{ record.no2|floatformat:1|default:"—" }}</td>
+                            <td>{{ record.so2|floatformat:1|default:"—" }}</td>
+                            <td>{{ record.co|floatformat:2|default:"—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>No records found for the selected filters.
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
